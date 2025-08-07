@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_six/gen/strings.g.dart';
 import 'package:flutter_application_six/models/video_item_model.dart';
+import 'package:flutter_application_six/styles/app_styles.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class VideoCard extends StatelessWidget {
   final VideoItemModel video;
@@ -21,11 +23,14 @@ class VideoCard extends StatelessWidget {
           child: Stack(
             children: [
               // Image
-              Image.network(
-                video.previewUrl,
-                height: 250,
-                width: double.infinity,
-                fit: BoxFit.cover,
+              Hero(
+                tag: video.videoUrl,
+                child: CachedNetworkImage(
+                  imageUrl: video.previewUrl.trim(),
+                  height: 250,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
 
               // Badge
@@ -40,10 +45,7 @@ class VideoCard extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                   child: Text(
                     t.hd,
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
+                    style: AppStyles.badgeStyle,
                   ),
                 ),
               ),
@@ -66,14 +68,7 @@ class VideoCard extends StatelessWidget {
                 left: 12,
                 child: Text(
                   video.title,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    shadows: [
-                      Shadow(color: Colors.black, blurRadius: 6),
-                    ],
-                  ),
+                  style: AppStyles.textOverlayStyle,
                 ),
               ),
             ],

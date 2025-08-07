@@ -7,7 +7,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData.light(),
+      theme: ThemeData(
+        brightness: Brightness.light,
+        primaryColor: Colors.black,
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        primaryColor: Colors.white,
+        useMaterial3: true,
+      ),
+      themeMode: ThemeMode.system,
       title: 'HD Video Player',
       home: VideoListScreen(),
     );

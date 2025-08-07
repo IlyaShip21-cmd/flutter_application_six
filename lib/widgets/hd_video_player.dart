@@ -1,6 +1,7 @@
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_six/gen/strings.g.dart';
+import 'package:flutter_application_six/styles/app_styles.dart';
 import 'package:flutter_application_six/utils/extension.dart';
 import 'package:video_player/video_player.dart';
 
@@ -24,7 +25,6 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
   ChewieController? _chewieController;
   double _volume = 1.0;
   VideoPlayerState _playerState = VideoPlayerState.uninitialized;
-  final TextStyle style = TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
 
   @override
   void initState() {
@@ -48,13 +48,6 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
             _playerState = VideoPlayerState.error;
           });
         }
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Video error:  ${controller.value.errorDescription}',
-            ),
-          ),
-        );
       }
     });
 
@@ -73,13 +66,6 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
       setState(() {
         _playerState = VideoPlayerState.error;
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t.could_not_upload_video),
-          ),
-        );
-      }
     }
   }
 
@@ -97,21 +83,23 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
         bufferedColor: Colors.grey.shade300,
       ),
       placeholder: _chewiePlaceholder(),
-      additionalOptions: (context) {
-        return [
-          OptionItem(
-            onTap: (context) {
-              setState(() {
-                _volume = _volume == 0 ? 1.0 : 0.0;
-                _videoPlayerController?.setVolume(_volume);
-              });
-            },
-            iconData: _volume == 0 ? Icons.volume_off : Icons.volume_up,
-            title: _volume == 0 ? t.mute : t.unmute,
-          ),
-        ];
-      },
+      additionalOptions: _buildAdditionalOptions,
     );
+  }
+
+  List<OptionItem> _buildAdditionalOptions(BuildContext context) {
+    return [
+      OptionItem(
+        onTap: (_) {
+          setState(() {
+            _volume = _volume == 0 ? 1.0 : 0.0;
+            _videoPlayerController?.setVolume(_volume);
+          });
+        },
+        iconData: _volume == 0 ? Icons.volume_off : Icons.volume_up,
+        title: _volume == 0 ? t.mute : t.unmute,
+      ),
+    ];
   }
 
   Container _chewiePlaceholder() {
@@ -146,15 +134,21 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
           VideoPlayerState.loaded => SingleChildScrollView(
               child: Column(
                 children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Chewie(controller: _chewieController!),
+                  // Smooth VideoPlayer
+                  Hero(
+                    tag: widget.videoUrl,
+                    child: AspectRatio(
+                      aspectRatio: 16 / 9,
+                      child: Chewie(controller: _chewieController!),
+                    ),
                   ),
                   20.hs,
+
+                  // Valume
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(t.volume, style: style),
+                      Text(t.volume, style: AppStyles.videoTitle),
                       Slider(
                         value: _volume,
                         min: 0,
@@ -166,12 +160,15 @@ class _HdVideoPlayerState extends State<HdVideoPlayer> {
                           });
                         },
                       ),
-                      Text('${(_volume * 100).toInt()}%', style: style),
+                      Text('${(_volume * 100).toInt()}%',
+                          style: AppStyles.videoTitle),
                     ],
                   ),
                 ],
               ),
             ),
+
+          // Error Screen
           VideoPlayerState.error => Center(
               child: Text(
                 t.could_not_upload_video,

@@ -18,7 +18,8 @@ dependencies:
   chewie: ^1.11.3
   video_player: ^2.10.0
   slang: ^4.7.2
-  slang_flutter: ^4.7.0 
+  slang_flutter: ^4.7.0
+  cached_network_image: ^3.4.1 
 
   
 
